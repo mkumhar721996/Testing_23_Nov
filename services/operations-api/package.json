@@ -12,7 +12,8 @@
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:prod": "node dist/main.js",
-    "migrate": "nest build && node dist/database/migrate.js",
+    "migrate": "nest build && node dist/db/migrate.js",
+    "seed": "nest build && node dist/db/seed.js",
     "seed:dev": "psql \"$DATABASE_URL\" -f seeds/dev-restaurants.sql",
     "typecheck":"tsc --noEmit",
     "test": "vitest run --config vitest.config.ts",
@@ -24,6 +25,7 @@
     "@nestjs/core": "^11.0.0",
     "@nestjs/platform-express": "^11.0.0",
     "@types/pg": "^8.23.1",
+    "jose": "^6.2.18",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"

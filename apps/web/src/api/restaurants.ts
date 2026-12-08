@@ -24,7 +24,7 @@ export interface RestaurantMenu extends RestaurantSummary {
 
 export class NotFoundError extends Error {}
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
+const API_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000';
 
 async function getJson<T>(path: string): Promise<T> {
   // Always ask the server: a menu updated by the restaurant must show at once.

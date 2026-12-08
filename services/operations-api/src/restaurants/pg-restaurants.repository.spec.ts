@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { migrate } from '../database/migrate';
+import { runMigrations } from '../db/migrate';
 import { PgRestaurantsRepository } from './pg-restaurants.repository';
 
 // Integration test: runs only when a throwaway database is provided.
@@ -12,7 +12,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('PgRestaurantsRepository (databa
 
   beforeAll(async () => {
     pool = new Pool({ connectionString: process.env.TEST_DATABASE_URL });
-    await migrate(pool);
+    await runMigrations(pool);
     await pool.query(
       `TRUNCATE restaurant CASCADE`,
     );
@@ -24,10 +24,10 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('PgRestaurantsRepository (databa
     await pool.end();
   });
 
-  it('migrate is idempotent and records the migration once', async () => {
-    expect(await migrate(pool)).toEqual([]);
+  it('runMigrations is idempotent and records the migration once', async () => {
+    expect(await runMigrations(pool)).toEqual([]);
     const { rows } = await pool.query(
-      `SELECT name FROM schema_migration WHERE name = '0001_restaurant_catalogue.sql'`,
+      `SELECT name FROM schema_migrations WHERE name = '0002_restaurant_catalogue.sql'`,
     );
     expect(rows).toHaveLength(1);
   });

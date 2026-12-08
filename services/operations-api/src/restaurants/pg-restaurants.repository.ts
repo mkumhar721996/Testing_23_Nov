@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Pool } from 'pg';
-import { PG_POOL } from '../database/database.module';
+import { PG_POOL } from '../db/database.module';
 import type { RestaurantRepository } from './restaurants.repository';
 import type { MenuItem, RestaurantMenu, RestaurantSummary } from './restaurants.types';
 
