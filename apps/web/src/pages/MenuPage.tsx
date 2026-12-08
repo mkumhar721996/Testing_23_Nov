@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { NotFoundError, getMenu, type RestaurantMenu } from '../api/restaurants';
+import { addItem, getCart } from '../api/cart';
+import { NotFoundError, getMenu, type MenuItem, type RestaurantMenu } from '../api/restaurants';
+import { useSignedIn } from '../auth/session';
+import ComingSoonToast from '../components/ComingSoonToast';
 import { Icon } from '../components/Icon';
 import { MenuItemRow } from '../components/MenuItemRow';
+import { ReplaceCartDialog } from '../cart/ReplaceCartDialog';
+import { SignInPrompt } from '../cart/SignInPrompt';
 import { formatCents } from '../lib/money';
 import { formatUpdated } from '../lib/relativeTime';
 
@@ -17,6 +22,13 @@ export default function MenuPage() {
   const navigate = useNavigate();
   const [state, setState] = useState<State>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const signedIn = useSignedIn();
+  const [cartCount, setCartCount] = useState(0);
+  const [showSignIn, setShowSignIn] = useState(false);
+  const [conflict, setConflict] = useState<{ item: MenuItem; current: string; requested: string } | null>(
+    null,
+  );
+  const [toast, setToast] = useState<string | null>(null);
 
   // Fetched on every mount and retry, never cached, so an updated menu shows at once.
   useEffect(() => {
@@ -30,7 +42,42 @@ export default function MenuPage() {
     };
   }, [id, attempt]);
 
+  // Signed out: Add never reaches the API; it opens the sign-in prompt instead.
+  useEffect(() => {
+    if (!signedIn) return;
+    const controller = new AbortController();
+    getCart(controller.signal).then(
+      (cart) => setCartCount(cart.itemCount),
+      () => undefined,
+    );
+    return () => controller.abort();
+  }, [signedIn]);
+
   const back = () => navigate('/restaurants');
+
+  const submitAdd = async (item: MenuItem, replaceCart: boolean) => {
+    try {
+      const result = replaceCart ? await addItem(item.id, { replaceCart: true }) : await addItem(item.id);
+      if (result.status === 'added') {
+        setCartCount(result.cart.itemCount);
+        setToast(`${item.name} added to your cart`);
+      } else if (result.status === 'conflict') {
+        setConflict({ item, current: result.currentRestaurant, requested: result.requestedRestaurant });
+      } else {
+        setToast(`${item.name} is unavailable right now`);
+      }
+    } catch {
+      setToast(`We couldn't add ${item.name}. Try again.`);
+    }
+  };
+
+  const onAdd = (item: MenuItem) => {
+    if (!signedIn) {
+      setShowSignIn(true);
+      return;
+    }
+    void submitAdd(item, false);
+  };
 
   if (state.status === 'loading') {
     return (
@@ -85,6 +132,7 @@ export default function MenuPage() {
   }
 
   const { menu } = state;
+  const hasItems = menu.categories.some((category) => category.items.length > 0);
   return (
     <div className="page">
       <header className="page-header">
@@ -96,6 +144,9 @@ export default function MenuPage() {
           <p className="text-muted">{menu.cuisine}</p>
         </div>
         <div className="page-actions">
+          <Link className="btn btn-secondary" to="/cart">
+            {signedIn ? `View cart (${cartCount})` : 'View cart'}
+          </Link>
           <button className="btn btn-secondary" type="button" onClick={back}>
             <Icon name="home" /> Back to restaurants
           </button>
@@ -110,7 +161,13 @@ export default function MenuPage() {
             </div>
           </div>
         )}
+        {!signedIn && (
+          <div className="alert alert-info" role="status">
+            <span>You're browsing without an account. Sign in to add items to a cart.</span>
+          </div>
+        )}
         <div className="menu-layout">
+          {hasItems ? (
           <div className="stack-lg">
             {menu.categories.map((category, index) => (
               <section key={`${category.name}-${index}`} aria-labelledby={`cat-${index}`}>
@@ -119,12 +176,23 @@ export default function MenuPage() {
                 </h2>
                 <ul className="card card-flush menu-items">
                   {category.items.map((item) => (
-                    <MenuItemRow key={item.id} item={item} />
+                    <MenuItemRow key={item.id} item={item} onAdd={onAdd} />
                   ))}
                 </ul>
               </section>
             ))}
           </div>
+          ) : (
+            <div className="card">
+              <div className="empty-state">
+                <h3>Nothing to order right now</h3>
+                <p>This restaurant has no items on its menu at the moment. Try another restaurant.</p>
+                <button className="btn btn-secondary" type="button" onClick={back}>
+                  Back to restaurants
+                </button>
+              </div>
+            </div>
+          )}
           <aside className="card stack-sm" aria-label="Restaurant details">
             <h2 className="text-lg font-semibold">Details</h2>
             <p className="rest-meta">
@@ -151,6 +219,21 @@ export default function MenuPage() {
           </aside>
         </div>
       </div>
+      {showSignIn && <SignInPrompt onClose={() => setShowSignIn(false)} />}
+      {conflict && (
+        <ReplaceCartDialog
+          currentRestaurant={conflict.current}
+          requestedRestaurant={conflict.requested}
+          itemName={conflict.item.name}
+          onClose={() => setConflict(null)}
+          onConfirm={() => {
+            const { item } = conflict;
+            setConflict(null);
+            void submitAdd(item, true);
+          }}
+        />
+      )}
+      <ComingSoonToast message={toast} onDismiss={() => setToast(null)} />
     </div>
   );
 }

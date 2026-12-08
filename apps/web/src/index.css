@@ -59,3 +59,31 @@
 .skeleton-card { height: 140px; border-radius: var(--radius-card); }
 .skeleton-row { height: var(--density-row-height); border-radius: var(--radius-md); margin-bottom: var(--space-1); }
 .count-line { margin: 0; }
+
+/* Cart screens, from the approved prototype */
+.cart-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--density-gap); align-items: start; }
+.cart-from { padding: var(--density-padding); border-bottom: var(--border-width) solid var(--color-border); }
+.cart-from h2 { margin: 0; font-size: var(--font-size-xl); }
+.cart-from p, .cart-row p, .summary-note { margin: 0; color: var(--color-fg-muted); font-size: var(--font-size-sm); }
+.summary-heading { margin: 0; font-size: var(--font-size-xl); }
+.cart-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-3); padding: var(--density-padding); border-bottom: var(--border-width) solid var(--color-border); }
+.cart-row:last-child { border-bottom: 0; }
+.cart-row h3 { font-size: var(--font-size-lg); margin: 0; overflow-wrap: anywhere; }
+.cart-remove { grid-column: 1 / -1; justify-self: start; }
+.qty { display: inline-flex; align-items: center; gap: var(--space-1); }
+.qty .btn { min-height: var(--control-height-lg); min-width: var(--control-height-lg); padding: 0; }
+.qty .input { width: var(--space-7); min-height: var(--control-height-lg); text-align: center; font-variant-numeric: tabular-nums; }
+.cart-price { font-variant-numeric: tabular-nums; font-weight: var(--font-weight-medium); }
+.line-total { min-width: var(--space-7); text-align: right; }
+.summary-row { display: flex; justify-content: space-between; gap: var(--space-2); align-items: baseline; }
+.summary-total { font-size: var(--font-size-2xl); font-family: var(--font-family-heading); font-weight: var(--font-weight-heading); font-variant-numeric: tabular-nums; }
+.modal h2 { margin: 0 0 var(--space-2); }
+.modal .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3); }
+.app-cart-link { margin-left: auto; }
+.menu-item-actions { display: flex; align-items: center; gap: var(--space-2); }
+@media (max-width: 819px) {
+  .cart-layout { grid-template-columns: minmax(0, 1fr); }
+  .cart-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .cart-row .qty { grid-column: 1; }
+  .cart-row .line-total { grid-column: 2; text-align: right; }
+}

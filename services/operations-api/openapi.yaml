@@ -40,6 +40,94 @@ paths:
               schema: { $ref: '#/components/schemas/RestaurantMenu' }
         '400': { description: The id is not a UUID. }
         '404': { description: No such restaurant. }
+  /cart:
+    get:
+      summary: The signed-in customer's cart (never cached)
+      description: The customer is identified only by the verified bearer token. Names and prices are read from the catalogue.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The cart; an empty cart has no restaurant and no lines.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CartView' }
+        '401': { description: Missing or invalid bearer token. }
+  /cart/items:
+    post:
+      summary: Add one of an item to the cart
+      description: Adding an item already in the cart raises its quantity by 1, up to 99. An item from another restaurant than the cart holds is refused unless replaceCart is true.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [itemId]
+              properties:
+                itemId: { type: string, format: uuid }
+                replaceCart: { type: boolean }
+      responses:
+        '201':
+          description: The cart after the add.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CartView' }
+        '400': { description: Malformed body. }
+        '401': { description: Missing or invalid bearer token; nothing is stored. }
+        '404': { description: No such item. }
+        '409':
+          description: The cart is unchanged. code is CART_RESTAURANT_CONFLICT (with currentRestaurant and requestedRestaurant) or ITEM_UNAVAILABLE.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: { type: string, enum: [CART_RESTAURANT_CONFLICT, ITEM_UNAVAILABLE] }
+                  currentRestaurant: { type: string }
+                  requestedRestaurant: { type: string }
+  /cart/items/{itemId}:
+    put:
+      summary: Set an item's quantity; 0 removes it
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: itemId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantity]
+              properties:
+                quantity: { type: integer, minimum: 0, maximum: 99 }
+      responses:
+        '200':
+          description: The cart after the change.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CartView' }
+        '400': { description: Quantity not an integer from 0 to 99, or the id is not a UUID. }
+        '401': { description: Missing or invalid bearer token. }
+        '404': { description: The item is not in the cart. }
+    delete:
+      summary: Remove an item from the cart (a no-op when absent)
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: itemId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The cart after the removal.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CartView' }
+        '400': { description: The id is not a UUID. }
+        '401': { description: Missing or invalid bearer token. }
   /my-work:
     get:
       summary: The signed-in person's open defects and recently updated defects
@@ -61,6 +149,30 @@ components:
       type: http
       scheme: bearer
   schemas:
+    CartView:
+      type: object
+      required: [restaurant, lines, itemCount, subtotalCents]
+      properties:
+        restaurant:
+          type: object
+          nullable: true
+          required: [id, name]
+          properties:
+            id: { type: string }
+            name: { type: string }
+        lines:
+          type: array
+          items:
+            type: object
+            required: [itemId, name, unitPriceCents, quantity, lineTotalCents]
+            properties:
+              itemId: { type: string, format: uuid }
+              name: { type: string }
+              unitPriceCents: { type: integer }
+              quantity: { type: integer, minimum: 1, maximum: 99 }
+              lineTotalCents: { type: integer }
+        itemCount: { type: integer }
+        subtotalCents: { type: integer }
     RestaurantSummary:
       type: object
       required: [id, name, cuisine, isOpen, hoursLabel, deliveryFeeCents, etaLabel]
