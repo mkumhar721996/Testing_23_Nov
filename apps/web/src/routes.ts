@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 export type Route =
+  | { name: 'home' }
   | { name: 'my-work' }
   | { name: 'create-defect' }
   | { name: 'defect'; id: string };
@@ -10,7 +11,8 @@ export function parseRoute(hash: string): Route {
   if (path === '/defects/new') return { name: 'create-defect' };
   const defect = /^\/defects\/([^/]+)$/.exec(path);
   if (defect) return { name: 'defect', id: decodeURIComponent(defect[1]) };
-  return { name: 'my-work' };
+  if (path === '/my-work') return { name: 'my-work' };
+  return { name: 'home' };
 }
 
 export function useRoute(): Route {

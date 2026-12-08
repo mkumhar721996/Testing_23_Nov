@@ -6,7 +6,7 @@ export default function DefectPage({ id }: { id: string }) {
         <header className="page-header">
           <div className="stack-sm">
             <nav className="breadcrumb" aria-label="Breadcrumb">
-              <a className="btn btn-ghost btn-sm" href="#/">
+              <a className="btn btn-ghost btn-sm" href="#/my-work">
                 My work
               </a>
             </nav>

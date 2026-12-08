@@ -75,7 +75,7 @@ export default function CreateDefectPage({ projects }: { projects: ProjectSummar
               </div>
             </div>
             <div className="form-actions">
-              <a className="btn btn-secondary" href="#/">
+              <a className="btn btn-secondary" href="#/my-work">
                 Cancel
               </a>
               <button className="btn btn-primary" type="submit">

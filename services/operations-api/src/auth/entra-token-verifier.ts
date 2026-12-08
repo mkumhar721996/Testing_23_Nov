@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import type { TokenVerifier } from './token-verifier';
+import type { TokenVerifier, VerifiedIdentity } from './token-verifier';
+
+const nonEmptyClaim = (value: unknown): string | undefined =>
+  typeof value === 'string' && value.trim() ? value.trim() : undefined;
 
 @Injectable()
 export class EntraTokenVerifier implements TokenVerifier {
@@ -21,13 +24,17 @@ export class EntraTokenVerifier implements TokenVerifier {
     );
   }
 
-  async verify(token: string): Promise<{ subject: string }> {
+  async verify(token: string): Promise<VerifiedIdentity> {
     const { payload } = await jwtVerify(token, this.jwks, {
       issuer: this.issuer,
       audience: this.audience,
     });
     const subject = typeof payload.oid === 'string' ? payload.oid : payload.sub;
     if (!subject) throw new Error('token has no subject');
-    return { subject };
+    return {
+      subject,
+      givenName: nonEmptyClaim(payload.given_name),
+      displayName: nonEmptyClaim(payload.name),
+    };
   }
 }

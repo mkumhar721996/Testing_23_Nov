@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { defectHref, parseRoute } from './routes';
 
 describe('parseRoute', () => {
-  it.each(['', '#', '#/', '#/unknown'])('maps %j to My work', (hash) => {
-    expect(parseRoute(hash)).toEqual({ name: 'my-work' });
+  it.each(['', '#', '#/', '#/unknown'])('maps %j to Home', (hash) => {
+    expect(parseRoute(hash)).toEqual({ name: 'home' });
+  });
+
+  it('maps My work to its own hash', () => {
+    expect(parseRoute('#/my-work')).toEqual({ name: 'my-work' });
   });
 
   it('maps the create-defect form', () => {

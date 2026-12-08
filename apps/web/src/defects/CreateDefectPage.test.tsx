@@ -15,7 +15,7 @@ describe('CreateDefectPage', () => {
     expect(screen.getByLabelText('Project')).toHaveDisplayValue('Payments portal');
     expect(screen.getByLabelText('Severity')).toHaveDisplayValue('Medium');
     expect(screen.getByLabelText('Description')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '#/');
+    expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '#/my-work');
   });
 
   it('asks for a title next to the field when it is empty', () => {

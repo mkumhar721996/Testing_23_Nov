@@ -8,7 +8,11 @@ import {
 import type { Request } from 'express';
 import { TOKEN_VERIFIER, type TokenVerifier } from './token-verifier';
 
-export type AuthenticatedRequest = Request & { customerId?: string };
+export type AuthenticatedRequest = Request & {
+  customerId?: string;
+  givenName?: string;
+  displayName?: string;
+};
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -19,7 +23,10 @@ export class AuthGuard implements CanActivate {
     const match = /^Bearer (.+)$/.exec(request.headers.authorization ?? '');
     if (!match) throw new UnauthorizedException();
     try {
-      request.customerId = (await this.verifier.verify(match[1])).subject;
+      const identity = await this.verifier.verify(match[1]);
+      request.customerId = identity.subject;
+      request.givenName = identity.givenName;
+      request.displayName = identity.displayName;
     } catch {
       throw new UnauthorizedException();
     }

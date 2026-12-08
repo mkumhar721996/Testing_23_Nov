@@ -4,6 +4,8 @@ import IconSprite from './components/IconSprite';
 import TopBar from './components/TopBar';
 import CreateDefectPage from './defects/CreateDefectPage';
 import DefectPage from './defects/DefectPage';
+import HomePage from './home/HomePage';
+import { useMe } from './home/useMe';
 import MyWorkPage from './my-work/MyWorkPage';
 import { useMyWork } from './my-work/useMyWork';
 import MenuPage from './pages/MenuPage';
@@ -15,9 +17,20 @@ function CreateDefectRoute() {
   return <CreateDefectPage projects={state.status === 'ready' ? state.data.projects : []} />;
 }
 
-// My work and the defect pages are addressed by URL hash (see routes.ts).
+function HomeRoute() {
+  const me = useMe();
+  const name = me.status === 'ready' ? me.displayName : null;
+  return (
+    <AppShell profile={name ? { name } : undefined}>
+      <HomePage me={me} />
+    </AppShell>
+  );
+}
+
+// Home, My work and the defect pages are addressed by URL hash (see routes.ts).
 function DefectsApp() {
   const route = useRoute();
+  if (route.name === 'home') return <HomeRoute />;
   return (
     <>
       <IconSprite />

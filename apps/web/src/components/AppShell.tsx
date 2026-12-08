@@ -1,8 +1,23 @@
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router';
-import { Icon } from './Icon';
+import { initialsFor } from '../home/profile';
+import { Icon, type IconName } from './Icon';
 
-export function AppShell({ children }: { children: ReactNode }) {
+const NAV_ITEMS: readonly { id: string; label: string; icon: IconName; to: string; end?: boolean }[] =
+  [
+    { id: 'home', label: 'Home', icon: 'home', to: '/', end: true },
+    { id: 'profile', label: 'Profile', icon: 'user', to: '/profile' },
+    { id: 'leave', label: 'Leave', icon: 'cal', to: '/leave' },
+    { id: 'restaurants', label: 'Restaurants', icon: 'store', to: '/restaurants' },
+  ];
+
+export function AppShell({
+  children,
+  profile,
+}: {
+  children: ReactNode;
+  profile?: { name: string };
+}) {
   const [navOpen, setNavOpen] = useState(false);
   return (
     <div className="app-shell" data-shell="sidebar">
@@ -13,10 +28,18 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
           <span>Product</span>
         </Link>
-        <NavLink className="app-nav-item" to="/restaurants" onClick={() => setNavOpen(false)}>
-          <Icon name="store" />
-          <span className="app-nav-label">Restaurants</span>
-        </NavLink>
+        {NAV_ITEMS.map((item) => (
+          <NavLink
+            key={item.id}
+            className="app-nav-item"
+            to={item.to}
+            end={item.end}
+            onClick={() => setNavOpen(false)}
+          >
+            <Icon name={item.icon} />
+            <span className="app-nav-label">{item.label}</span>
+          </NavLink>
+        ))}
       </nav>
       <div className="app-main">
         <header className="app-header">
@@ -30,6 +53,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             Menu
           </button>
+          {profile && (
+            <div className="app-profile">
+              <span className="app-profile-name">{profile.name}</span>
+              <span className="avatar" role="img" aria-label={`${profile.name}, signed in`}>
+                {initialsFor(profile.name)}
+              </span>
+            </div>
+          )}
         </header>
         <main className="app-content">{children}</main>
         <footer className="app-footer">Product name · Help · Privacy</footer>
