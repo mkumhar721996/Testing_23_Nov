@@ -1,9 +1,13 @@
+import { Route, Routes } from 'react-router';
+import { AppShell } from './components/AppShell';
 import IconSprite from './components/IconSprite';
 import TopBar from './components/TopBar';
 import CreateDefectPage from './defects/CreateDefectPage';
 import DefectPage from './defects/DefectPage';
 import MyWorkPage from './my-work/MyWorkPage';
 import { useMyWork } from './my-work/useMyWork';
+import MenuPage from './pages/MenuPage';
+import RestaurantListPage from './pages/RestaurantListPage';
 import { useRoute } from './routes';
 
 function CreateDefectRoute() {
@@ -11,7 +15,8 @@ function CreateDefectRoute() {
   return <CreateDefectPage projects={state.status === 'ready' ? state.data.projects : []} />;
 }
 
-export default function App() {
+// My work and the defect pages are addressed by URL hash (see routes.ts).
+function DefectsApp() {
   const route = useRoute();
   return (
     <>
@@ -21,5 +26,24 @@ export default function App() {
       {route.name === 'create-defect' && <CreateDefectRoute />}
       {route.name === 'defect' && <DefectPage id={route.id} />}
     </>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route
+        path="/restaurants/*"
+        element={
+          <AppShell>
+            <Routes>
+              <Route index element={<RestaurantListPage />} />
+              <Route path=":id" element={<MenuPage />} />
+            </Routes>
+          </AppShell>
+        }
+      />
+      <Route path="*" element={<DefectsApp />} />
+    </Routes>
   );
 }

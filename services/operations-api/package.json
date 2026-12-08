@@ -14,6 +14,7 @@
     "start:prod": "node dist/main.js",
     "migrate": "nest build && node dist/db/migrate.js",
     "seed": "nest build && node dist/db/seed.js",
+    "seed:dev": "psql \"$DATABASE_URL\" -f seeds/dev-restaurants.sql",
     "typecheck":"tsc --noEmit",
     "test": "vitest run --config vitest.config.ts",
     "e2e": "vitest run --config vitest.config.e2e.ts",
