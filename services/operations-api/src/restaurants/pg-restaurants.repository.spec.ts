@@ -55,6 +55,24 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('PgRestaurantsRepository (databa
     expect(second?.categories[0].items[0].name).toBe('Shoyu ramen deluxe');
   });
 
+  it('finds an item with its option groups and add-ons in cents', async () => {
+    const NOODLES = '11111111-1111-4111-8111-111111111111';
+    const SHOYU = 'b1111111-1111-4111-8111-111111111111';
+    const item = await repo.findItem(NOODLES, SHOYU);
+    expect(item?.optionGroups[0]).toMatchObject({ name: 'Size', isRequired: true });
+    expect(item?.optionGroups[0].choices.map((c) => c.priceAddCents)).toEqual([0, 100, 200]);
+    expect(item?.optionGroups[1]).toMatchObject({ name: 'Extras', isRequired: false, allowMultiple: true });
+    expect(await repo.findItem('22222222-2222-4222-8222-222222222222', SHOYU)).toBeNull();
+  });
+
+  it('returns an empty group list for an item with no options', async () => {
+    const item = await repo.findItem(
+      '33333333-3333-4333-8333-333333333333',
+      'b3333333-3333-4333-8333-111111111111',
+    );
+    expect(item?.optionGroups).toEqual([]);
+  });
+
   it('returns null for an unknown restaurant', async () => {
     expect(await repo.findMenu('99999999-9999-4999-8999-999999999999')).toBeNull();
   });

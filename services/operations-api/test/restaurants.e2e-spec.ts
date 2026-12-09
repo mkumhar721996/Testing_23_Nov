@@ -6,6 +6,8 @@ import { AppModule } from '../src/app.module';
 import {
   FakeRestaurantsRepository,
   NOODLES_ID,
+  GREEN_ID,
+  PIZZA_ID,
   UNKNOWN_ID,
   sampleMenus,
 } from '../src/restaurants/fake-restaurants.repository';
@@ -63,5 +65,20 @@ describe('restaurants (public, no Authorization header)', () => {
     repo.rename('Shoyu ramen', 'Shoyu ramen deluxe');
     const second = await request(app.getHttpServer()).get(url);
     expect(second.body.categories[0].items[0].name).toBe('Shoyu ramen deluxe');
+  });
+
+  it('returns an item with its option groups (AC1-AC3)', async () => {
+    const res = await request(app.getHttpServer())
+      .get(`/restaurants/${NOODLES_ID}/items/${PIZZA_ID}`)
+      .expect(200);
+    expect(res.headers['cache-control']).toBe('no-store');
+    const groups = res.body.optionGroups as { name: string; isRequired: boolean; allowMultiple: boolean }[];
+    expect(groups.find((g) => g.name === 'Size')).toMatchObject({ isRequired: true, allowMultiple: false });
+    expect(groups.find((g) => g.name === 'Extras')?.isRequired).toBe(false);
+  });
+
+  it('rejects a malformed item id and 404s an item of another restaurant', async () => {
+    await request(app.getHttpServer()).get(`/restaurants/${NOODLES_ID}/items/not-a-uuid`).expect(400);
+    await request(app.getHttpServer()).get(`/restaurants/${GREEN_ID}/items/${PIZZA_ID}`).expect(404);
   });
 });

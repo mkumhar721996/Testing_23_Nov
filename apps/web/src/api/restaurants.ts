@@ -22,6 +22,27 @@ export interface RestaurantMenu extends RestaurantSummary {
   categories: { name: string; items: MenuItem[] }[];
 }
 
+export interface OptionChoice {
+  id: string;
+  name: string;
+  detail: string;
+  priceAddCents: number;
+}
+
+export interface OptionGroup {
+  id: string;
+  name: string;
+  isRequired: boolean;
+  allowMultiple: boolean;
+  choices: OptionChoice[];
+}
+
+export interface MenuItemDetail extends MenuItem {
+  restaurantId: string;
+  restaurantName: string;
+  optionGroups: OptionGroup[];
+}
+
 export class NotFoundError extends Error {}
 
 const API_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000';
@@ -41,4 +62,8 @@ export function listRestaurants(location?: string): Promise<{ restaurants: Resta
 
 export function getMenu(id: string): Promise<RestaurantMenu> {
   return getJson(`/restaurants/${encodeURIComponent(id)}/menu`);
+}
+
+export function getItem(restaurantId: string, itemId: string): Promise<MenuItemDetail> {
+  return getJson(`/restaurants/${encodeURIComponent(restaurantId)}/items/${encodeURIComponent(itemId)}`);
 }

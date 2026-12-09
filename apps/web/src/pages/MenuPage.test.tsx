@@ -68,6 +68,16 @@ describe('MenuPage', () => {
     expect(within(available).queryByText('Unavailable')).not.toBeInTheDocument();
   });
 
+  it('links each menu row to its item page', async () => {
+    mocked.mockResolvedValue(menu);
+    renderMenu();
+    expect(await screen.findByRole('link', { name: 'Shoyu ramen' })).toHaveAttribute(
+      'href',
+      '/restaurants/r1/items/i1',
+    );
+    expect(screen.getByRole('link', { name: 'Spicy tonkotsu ramen' })).toBeInTheDocument();
+  });
+
   it('fetches on every mount (AC3)', async () => {
     mocked.mockResolvedValue(menu);
     const first = renderMenu();

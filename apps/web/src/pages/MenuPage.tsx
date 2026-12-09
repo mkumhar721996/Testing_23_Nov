@@ -119,7 +119,7 @@ export default function MenuPage() {
                 </h2>
                 <ul className="card card-flush menu-items">
                   {category.items.map((item) => (
-                    <MenuItemRow key={item.id} item={item} />
+                    <MenuItemRow key={item.id} item={item} to={`/restaurants/${menu.id}/items/${item.id}`} />
                   ))}
                 </ul>
               </section>

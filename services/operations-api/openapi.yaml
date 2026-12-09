@@ -40,6 +40,26 @@ paths:
               schema: { $ref: '#/components/schemas/RestaurantMenu' }
         '400': { description: The id is not a UUID. }
         '404': { description: No such restaurant. }
+  /restaurants/{id}/items/{itemId}:
+    get:
+      summary: Read one menu item with its option groups (public, never cached)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: itemId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: The item, unavailable items included.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MenuItemDetail' }
+        '400': { description: An id is not a UUID. }
+        '404': { description: No such item in that restaurant. }
   /my-work:
     get:
       summary: The signed-in person's open defects and recently updated defects
@@ -81,6 +101,32 @@ components:
         description: { type: string }
         priceCents: { type: integer }
         isAvailable: { type: boolean }
+    OptionChoice:
+      type: object
+      required: [id, name, detail, priceAddCents]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        detail: { type: string }
+        priceAddCents: { type: integer, minimum: 0 }
+    OptionGroup:
+      type: object
+      required: [id, name, isRequired, allowMultiple, choices]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        isRequired: { type: boolean }
+        allowMultiple: { type: boolean }
+        choices: { type: array, items: { $ref: '#/components/schemas/OptionChoice' } }
+    MenuItemDetail:
+      allOf:
+        - $ref: '#/components/schemas/MenuItem'
+        - type: object
+          required: [restaurantId, restaurantName, optionGroups]
+          properties:
+            restaurantId: { type: string, format: uuid }
+            restaurantName: { type: string }
+            optionGroups: { type: array, items: { $ref: '#/components/schemas/OptionGroup' } }
     RestaurantMenu:
       allOf:
         - $ref: '#/components/schemas/RestaurantSummary'
