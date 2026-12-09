@@ -30,6 +30,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             Menu
           </button>
+          <Link className="btn btn-ghost app-cart-link" to="/cart">
+            Cart
+          </Link>
         </header>
         <main className="app-content">{children}</main>
         <footer className="app-footer">Product name · Help · Privacy</footer>

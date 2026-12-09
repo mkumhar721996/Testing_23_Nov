@@ -65,6 +65,16 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Restaurants', level: 1 })).toBeInTheDocument();
   });
 
+  it('shows the cart page at /cart inside the shell with a header Cart link', async () => {
+    renderAt('/cart');
+    expect(await screen.findByRole('heading', { name: 'Your cart', level: 1 })).toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    expect(within(nav).getAllByRole('link')).toHaveLength(2);
+    const cartLink = screen.getByRole('link', { name: 'Cart' });
+    expect(cartLink).toHaveAttribute('href', '/cart');
+    expect(cartLink.closest('.app-header')).not.toBeNull();
+  });
+
   it('has the store glyph in the sprite', () => {
     expect(readFileSync('design/icons.svg', 'utf8')).toContain('id="i-store"');
   });
