@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   FakeRestaurantsRepository,
   NOODLES_ID,
+  PIZZA_ID,
   UNKNOWN_ID,
   sampleMenus,
 } from './fake-restaurants.repository';
@@ -63,5 +64,17 @@ describe('RestaurantsController.menu', () => {
   it('throws NotFound for an unknown restaurant', async () => {
     const { controller } = setup();
     await expect(controller.menu(UNKNOWN_ID)).rejects.toBeInstanceOf(NotFoundException);
+  });
+});
+
+describe('RestaurantsService.item', () => {
+  it('returns the item with its restaurant, and throws for an unknown one (AC1)', async () => {
+    const service = new RestaurantsService(new FakeRestaurantsRepository(sampleMenus()));
+    await expect(service.item(NOODLES_ID, PIZZA_ID)).resolves.toMatchObject({
+      name: 'Margherita',
+      priceCents: 1000,
+      restaurantName: 'Harbour Street Noodles',
+    });
+    await expect(service.item(NOODLES_ID, UNKNOWN_ID)).rejects.toBeInstanceOf(NotFoundException);
   });
 });

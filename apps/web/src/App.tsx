@@ -6,6 +6,7 @@ import CreateDefectPage from './defects/CreateDefectPage';
 import DefectPage from './defects/DefectPage';
 import MyWorkPage from './my-work/MyWorkPage';
 import { useMyWork } from './my-work/useMyWork';
+import ItemPage from './pages/ItemPage';
 import MenuPage from './pages/MenuPage';
 import RestaurantListPage from './pages/RestaurantListPage';
 import { useRoute } from './routes';
@@ -39,6 +40,7 @@ export default function App() {
             <Routes>
               <Route index element={<RestaurantListPage />} />
               <Route path=":id" element={<MenuPage />} />
+              <Route path=":id/items/:itemId" element={<ItemPage />} />
             </Routes>
           </AppShell>
         }

@@ -26,3 +26,24 @@ export interface RestaurantMenu extends RestaurantSummary {
   menuUpdatedAt: string;
   categories: MenuCategory[];
 }
+
+export interface OptionChoice {
+  id: string;
+  name: string;
+  detail: string;
+  priceAddCents: number;
+}
+
+export interface OptionGroup {
+  id: string;
+  name: string;
+  isRequired: boolean;
+  allowMultiple: boolean;
+  choices: OptionChoice[];
+}
+
+export interface MenuItemDetail extends MenuItem {
+  restaurantId: string;
+  restaurantName: string;
+  optionGroups: OptionGroup[];
+}
