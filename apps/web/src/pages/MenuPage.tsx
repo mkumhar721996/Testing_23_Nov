@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { NotFoundError, getMenu, type RestaurantMenu } from '../api/restaurants';
+import { DifferentRestaurantError, addToCart } from '../api/cart';
+import { NotFoundError, getMenu, type MenuItem, type RestaurantMenu } from '../api/restaurants';
 import { Icon } from '../components/Icon';
 import { MenuItemRow } from '../components/MenuItemRow';
 import { formatCents } from '../lib/money';
@@ -17,6 +18,7 @@ export default function MenuPage() {
   const navigate = useNavigate();
   const [state, setState] = useState<State>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const [cartMessage, setCartMessage] = useState<{ kind: 'added' | 'failed'; text: string } | null>(null);
 
   // Fetched on every mount and retry, never cached, so an updated menu shows at once.
   useEffect(() => {
@@ -31,6 +33,20 @@ export default function MenuPage() {
   }, [id, attempt]);
 
   const back = () => navigate('/restaurants');
+
+  const addToCartFromMenu = async (menu: RestaurantMenu, item: MenuItem, quantity: number) => {
+    setCartMessage(null);
+    try {
+      await addToCart(item.id, quantity);
+      setCartMessage({ kind: 'added', text: `${item.name} added to cart` });
+    } catch (error) {
+      if (error instanceof DifferentRestaurantError) {
+        navigate('/cart', { state: { refused: { name: item.name, restaurant: menu.name } } });
+      } else {
+        setCartMessage({ kind: 'failed', text: `We couldn't add ${item.name} to your cart. Try again.` });
+      }
+    }
+  };
 
   if (state.status === 'loading') {
     return (
@@ -96,6 +112,9 @@ export default function MenuPage() {
           <p className="text-muted">{menu.cuisine}</p>
         </div>
         <div className="page-actions">
+          <Link className="btn btn-secondary" to="/cart">
+            View cart
+          </Link>
           <button className="btn btn-secondary" type="button" onClick={back}>
             <Icon name="home" /> Back to restaurants
           </button>
@@ -110,6 +129,16 @@ export default function MenuPage() {
             </div>
           </div>
         )}
+        {cartMessage && (
+          <div className={`alert ${cartMessage.kind === 'added' ? 'alert-success' : 'alert-danger'}`} role="status">
+            <div>{cartMessage.text}</div>
+            {cartMessage.kind === 'added' && (
+              <Link className="btn btn-secondary btn-sm" to="/cart">
+                View cart
+              </Link>
+            )}
+          </div>
+        )}
         <div className="menu-layout">
           <div className="stack-lg">
             {menu.categories.map((category, index) => (
@@ -119,7 +148,11 @@ export default function MenuPage() {
                 </h2>
                 <ul className="card card-flush menu-items">
                   {category.items.map((item) => (
-                    <MenuItemRow key={item.id} item={item} />
+                    <MenuItemRow
+                      key={item.id}
+                      item={item}
+                      onAdd={(added, quantity) => addToCartFromMenu(menu, added, quantity)}
+                    />
                   ))}
                 </ul>
               </section>
