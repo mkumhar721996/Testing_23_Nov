@@ -55,12 +55,180 @@ paths:
                 $ref: '#/components/schemas/MyWorkResponse'
         '401':
           description: Missing or invalid bearer token.
+  /carts:
+    post:
+      summary: Create an empty guest cart (public; the returned id is the capability)
+      responses:
+        '201':
+          description: The new cart's id.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id: { type: string, format: uuid }
+  /carts/{id}:
+    get:
+      summary: Open a cart. Items are repriced at the current menu price and unavailable items are removed (listed in `removed`).
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The cart with totals (items plus one delivery fee, nothing else).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CartView' }
+        '400': { description: The id is not a UUID. }
+        '404': { description: No such cart. }
+  /carts/{id}/items:
+    post:
+      summary: Add a menu item. Quantity is clamped to 1-99 and merged with an existing row.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [menuItemId, quantity]
+              properties:
+                menuItemId: { type: string, format: uuid }
+                quantity: { type: integer }
+      responses:
+        '200':
+          description: The updated cart.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CartView' }
+        '400': { description: Malformed body. }
+        '404': { description: No such cart or menu item. }
+        '409': { description: 'The cart holds another restaurant (code: different_restaurant); the cart is unchanged.' }
+        '422': { description: 'The item is unavailable (code: item_unavailable).' }
+  /carts/{id}/items/{menuItemId}:
+    patch:
+      summary: Set an item's quantity, clamped to 1-99
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: menuItemId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantity]
+              properties:
+                quantity: { type: integer }
+      responses:
+        '200':
+          description: The updated cart.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CartView' }
+        '400': { description: Malformed body. }
+        '404': { description: No such cart or item. }
+    delete:
+      summary: Remove an item; removing the last one frees the cart for another restaurant
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: menuItemId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The updated cart.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CartView' }
+        '404': { description: No such cart. }
+  /carts/{id}/note:
+    put:
+      summary: Save the one note to the restaurant (trimmed, up to 200 characters; empty clears it)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [note]
+              properties:
+                note: { type: string, maxLength: 200 }
+      responses:
+        '200':
+          description: The updated cart.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CartView' }
+        '400': { description: The note is not a string or is longer than 200 characters. }
+        '404': { description: No such cart. }
+  /carts/{id}/checkout:
+    post:
+      summary: Check that the order can be placed. Creates no order.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The restaurant is open.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ready]
+                properties:
+                  ready: { type: boolean, enum: [true] }
+        '404': { description: No such cart. }
+        '409': { description: 'The restaurant is closed (code: restaurant_closed).' }
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
   schemas:
+    CartView:
+      type: object
+      required: [id, restaurant, items, removed, note, itemCount, subtotalCents, deliveryFeeCents, totalCents]
+      properties:
+        id: { type: string, format: uuid }
+        restaurant:
+          type: object
+          nullable: true
+          required: [id, name, cuisine, isOpen, hoursLabel, deliveryFeeCents]
+          properties:
+            id: { type: string }
+            name: { type: string }
+            cuisine: { type: string }
+            isOpen: { type: boolean }
+            hoursLabel: { type: string }
+            deliveryFeeCents: { type: integer }
+        items:
+          type: array
+          items:
+            type: object
+            required: [menuItemId, name, description, priceCents, addedPriceCents, quantity, lineTotalCents]
+            properties:
+              menuItemId: { type: string }
+              name: { type: string }
+              description: { type: string }
+              priceCents: { type: integer, description: Current menu price. }
+              addedPriceCents: { type: integer, description: Menu price when the item was added. }
+              quantity: { type: integer, minimum: 1, maximum: 99 }
+              lineTotalCents: { type: integer }
+        removed:
+          type: array
+          description: Items dropped by this open because they became unavailable.
+          items:
+            type: object
+            required: [menuItemId, name]
+            properties:
+              menuItemId: { type: string }
+              name: { type: string }
+        note: { type: string }
+        itemCount: { type: integer }
+        subtotalCents: { type: integer }
+        deliveryFeeCents: { type: integer, description: 0 for an empty cart, exactly one fee otherwise. }
+        totalCents: { type: integer }
     RestaurantSummary:
       type: object
       required: [id, name, cuisine, isOpen, hoursLabel, deliveryFeeCents, etaLabel]

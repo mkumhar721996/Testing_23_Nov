@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotFoundError, getMenu, type RestaurantMenu } from '../api/restaurants';
+import { DifferentRestaurantError, addToCart } from '../api/cart';
 import MenuPage from './MenuPage';
 
 vi.mock('../api/restaurants', async (importOriginal) => ({
@@ -9,6 +10,12 @@ vi.mock('../api/restaurants', async (importOriginal) => ({
   getMenu: vi.fn(),
 }));
 const mocked = vi.mocked(getMenu);
+
+vi.mock('../api/cart', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../api/cart')>()),
+  addToCart: vi.fn(),
+}));
+const mockedAdd = vi.mocked(addToCart);
 
 const menu: RestaurantMenu = {
   id: 'r1',
@@ -31,11 +38,17 @@ const menu: RestaurantMenu = {
   ],
 };
 
+function RefusedProbe() {
+  const { state } = useLocation();
+  return <p>{`Cart refused ${state?.refused?.name} from ${state?.refused?.restaurant}`}</p>;
+}
+
 function renderMenu() {
   return render(
     <MemoryRouter initialEntries={['/restaurants/r1']}>
       <Routes>
         <Route path="/restaurants/:id" element={<MenuPage />} />
+        <Route path="/cart" element={<RefusedProbe />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -83,6 +96,37 @@ describe('MenuPage', () => {
     renderMenu();
     expect(await screen.findByText(/This restaurant is closed right now\./)).toBeInTheDocument();
     expect(screen.getByText('Shoyu ramen')).toBeInTheDocument();
+  });
+
+  it('offers Add to cart for available items only (AC1)', async () => {
+    mocked.mockResolvedValue(menu);
+    renderMenu();
+    const available = (await screen.findByText('Shoyu ramen')).closest('li')!;
+    expect(within(available).getByRole('button', { name: 'Add to cart' })).toBeInTheDocument();
+    const unavailable = screen.getByText('Spicy tonkotsu ramen').closest('li')!;
+    expect(within(unavailable).queryByRole('button', { name: 'Add to cart' })).not.toBeInTheDocument();
+  });
+
+  it('adds the chosen quantity and confirms (AC1)', async () => {
+    mocked.mockResolvedValue(menu);
+    mockedAdd.mockResolvedValue({} as Awaited<ReturnType<typeof addToCart>>);
+    renderMenu();
+    await screen.findByText('Shoyu ramen');
+    fireEvent.click(screen.getByRole('button', { name: 'Increase quantity of Shoyu ramen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
+    expect(await screen.findByText('Shoyu ramen added to cart')).toBeInTheDocument();
+    expect(mockedAdd).toHaveBeenCalledWith('i1', 2);
+  });
+
+  it('goes to the cart with the refused state when another restaurant holds the cart (AC8)', async () => {
+    mocked.mockResolvedValue(menu);
+    mockedAdd.mockRejectedValue(new DifferentRestaurantError('different'));
+    renderMenu();
+    await screen.findByText('Shoyu ramen');
+    fireEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
+    expect(
+      await screen.findByText('Cart refused Shoyu ramen from Harbour Street Noodles'),
+    ).toBeInTheDocument();
   });
 
   it('shows a loading state', () => {
