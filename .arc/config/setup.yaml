@@ -13,7 +13,7 @@ components:
   comp_operations_api:
     mode: local
     e2e_command: cd services/operations-api && pnpm e2e
-    test_command: cd services/operations-api && pnpm test
+    test_command: cd services/operations-api && pnpm test --run
     build_command: cd services/operations-api && pnpm build
     start_command: cd services/operations-api && HOST={host} PORT={port} pnpm start
     devloop_command: cd services/operations-api && pnpm devloop
@@ -48,3 +48,5 @@ toolchain:
   pnpm: 12.9.1
 package_install_commands:
   pnpm: pnpm add {name}@{version}
+requires_tools:
+- pnpm
