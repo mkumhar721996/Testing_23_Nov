@@ -8,6 +8,7 @@ import MyWorkPage from './my-work/MyWorkPage';
 import { useMyWork } from './my-work/useMyWork';
 import MenuPage from './pages/MenuPage';
 import RestaurantListPage from './pages/RestaurantListPage';
+import ReportsPage from './reports/ReportsPage';
 import { useRoute } from './routes';
 
 function CreateDefectRoute() {
@@ -24,6 +25,7 @@ function DefectsApp() {
       <TopBar />
       {route.name === 'my-work' && <MyWorkPage />}
       {route.name === 'create-defect' && <CreateDefectRoute />}
+      {route.name === 'reports' && <ReportsPage />}
       {route.name === 'defect' && <DefectPage id={route.id} />}
     </>
   );

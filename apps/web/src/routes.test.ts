@@ -10,6 +10,10 @@ describe('parseRoute', () => {
     expect(parseRoute('#/defects/new')).toEqual({ name: 'create-defect' });
   });
 
+  it('maps the reports page', () => {
+    expect(parseRoute('#/reports')).toEqual({ name: 'reports' });
+  });
+
   it('maps a defect page and decodes its id', () => {
     expect(parseRoute('#/defects/d1')).toEqual({ name: 'defect', id: 'd1' });
     expect(parseRoute('#/defects/a%2Fb')).toEqual({ name: 'defect', id: 'a/b' });

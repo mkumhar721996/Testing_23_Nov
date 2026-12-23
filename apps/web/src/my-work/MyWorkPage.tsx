@@ -77,6 +77,9 @@ export default function MyWorkPage() {
         <header className="page-header">
           <h1 className="page-title">My work</h1>
           <div className="page-actions">
+            <a className="btn btn-secondary" href="#/reports">
+              Reports
+            </a>
             <a className="btn btn-primary" href="#/defects/new">
               <svg className="icon" aria-hidden="true">
                 <use href="#i-plus" />

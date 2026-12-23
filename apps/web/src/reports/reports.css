@@ -1,0 +1,22 @@
+/* Reports page, from the approved prototype */
+.rep-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-bottom: var(--density-gap); }
+.rep-hint { color: var(--color-fg-muted); font-size: var(--font-size-sm); }
+.rep-grid { display: grid; gap: var(--density-gap); grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+@media (max-width: 819px) { .rep-grid { grid-template-columns: minmax(0, 1fr); } }
+.rep-card { padding: var(--density-padding); }
+.rep-card h3 { margin: 0 0 var(--space-1); }
+.rep-note { color: var(--color-fg-muted); font-size: var(--font-size-sm); margin: 0 0 var(--density-gap); }
+.rep-chart { position: relative; height: calc(var(--space-9) * 3); }
+.rep-svg { width: 100%; height: 100%; display: block; }
+.rep-bar-fill { fill: var(--color-viz-1); rx: var(--radius-control); }
+.rep-grid-line { stroke: var(--color-border); stroke-width: var(--border-width); }
+.rep-axis { fill: var(--color-fg-muted); font-size: var(--font-size-sm); font-family: var(--font-family-body); }
+.rep-table { width: 100%; border-collapse: collapse; }
+.rep-table th, .rep-table td { text-align: left; padding: var(--space-1) 0; border-bottom: var(--border-width) solid var(--color-border); height: var(--density-row-height); }
+.rep-table th { color: var(--color-fg-muted); font-weight: var(--font-weight-medium); font-size: var(--font-size-sm); }
+.rep-table td:last-child, .rep-table th:last-child { text-align: right; }
+.rep-total { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--density-gap); }
+.skel-box { padding: var(--density-padding); display: grid; gap: var(--space-1); }
+/* TEMPORARY EXCEPTION: no design token for skeleton line widths (60% and 40% in the prototype) */
+.rep-skel-short { width: 60%; }
+.rep-skel-narrow { width: 40%; }
