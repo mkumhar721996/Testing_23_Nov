@@ -55,6 +55,39 @@ paths:
                 $ref: '#/components/schemas/MyWorkResponse'
         '401':
           description: Missing or invalid bearer token.
+  /projects/{projectId}/reports/defect-trend:
+    get:
+      summary: Open and closed defect counts per week for a project (Project admin and Triager/QA only)
+      description: Twelve Monday-start (UTC) weeks ending with the current week; each point is the state at the end of the week (the current week at now).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Twelve weekly points, oldest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [weeks, hasDefects]
+                properties:
+                  hasDefects: { type: boolean }
+                  weeks:
+                    type: array
+                    items:
+                      type: object
+                      required: [weekStart, open, closed]
+                      properties:
+                        weekStart: { type: string, format: date }
+                        open: { type: integer }
+                        closed: { type: integer }
+        '401': { description: Missing or invalid bearer token. }
+        '403': { description: The person's role in the project is not Project admin or Triager/QA. }
+        '404': { description: The person is not a member of the project. }
 components:
   securitySchemes:
     bearerAuth:

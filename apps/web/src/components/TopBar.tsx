@@ -12,6 +12,9 @@ export default function TopBar() {
         </span>
         <span>Product</span>
       </span>
+      <a className="btn btn-ghost" href="#/reports">
+        Reports
+      </a>
     </header>
   );
 }

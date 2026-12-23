@@ -8,6 +8,7 @@ const COLLEAGUES = [
 const PROJECTS = [
   ['seed-project-payments', 'Payments portal'],
   ['seed-project-field', 'Field service app'],
+  ['seed-project-warehouse', 'Warehouse tooling'], // no defects: shows the report's empty state
 ];
 
 // [id, title, project, severity, status, assignee ('me' or colleague id), creator, hours since update]
@@ -47,7 +48,8 @@ export async function runSeed(pool: Pool, personSub: string): Promise<void> {
         name,
       ]);
       await client.query(
-        'INSERT INTO project_members (project_id, person_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+        `INSERT INTO project_members (project_id, person_id, role) VALUES ($1, $2, 'Project admin')
+         ON CONFLICT (project_id, person_id) DO UPDATE SET role = EXCLUDED.role`,
         [id, personSub],
       );
     }

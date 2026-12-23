@@ -11,4 +11,9 @@ describe('TopBar', () => {
     expect(within(header).queryByRole('button', { name: /search|alerts/i })).toBeNull();
     expect(within(header).getByText('Product')).toBeInTheDocument();
   });
+
+  it('links to the Reports page', () => {
+    render(<TopBar />);
+    expect(screen.getByRole('link', { name: 'Reports' })).toHaveAttribute('href', '#/reports');
+  });
 });
