@@ -55,12 +55,70 @@ paths:
                 $ref: '#/components/schemas/MyWorkResponse'
         '401':
           description: Missing or invalid bearer token.
+  /reports/projects:
+    get:
+      summary: The signed-in person's projects with their role in each
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Projects the person belongs to, by name.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectWithRole'
+        '401':
+          description: Missing or invalid bearer token.
+  /reports/defect-ageing:
+    get:
+      summary: Open defects of a project by days since logged
+      description: Open means status is not Closed (Reopened counts as open). Age is whole days since the defect was first logged. Only Project admin and Triager/QA of the project may read it.
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: projectId, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Counts in the buckets 0–7, 8–14, 15–30 and 31+ days.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DefectAgeingResponse'
+        '400': { description: projectId is missing. }
+        '401':
+          description: Missing or invalid bearer token.
+        '403': { description: The person is not a Project admin or Triager/QA of the project. }
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
   schemas:
+    ProjectWithRole:
+      type: object
+      required: [id, name, role]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        role: { type: string, enum: [Project admin, Triager/QA, Developer, Reporter] }
+    DefectAgeingResponse:
+      type: object
+      required: [projectId, totalDefects, openDefects, buckets]
+      properties:
+        projectId: { type: string }
+        totalDefects: { type: integer }
+        openDefects: { type: integer }
+        buckets:
+          type: array
+          items:
+            type: object
+            required: [key, label, count]
+            properties:
+              key: { type: string }
+              label: { type: string }
+              count: { type: integer }
     RestaurantSummary:
       type: object
       required: [id, name, cuisine, isOpen, hoursLabel, deliveryFeeCents, etaLabel]

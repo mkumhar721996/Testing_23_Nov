@@ -27,6 +27,9 @@ const DEFECTS: [string, string, number, string, string, string, string, number][
   ['137', 'Invoice PDF cuts off the last line item', 0, 'Medium', 'Open', 'me', 'seed-person-daniel', 12],
   ['139', 'Offline job list stays empty after reconnecting', 1, 'Critical', 'Open', 'seed-person-daniel', 'seed-person-omar', 6],
   ['142', 'Refund total rounds down on partial refunds', 0, 'High', 'In Progress', 'me', 'seed-person-priya', 2],
+  ['090', 'Receipt numbering restarts after midnight', 0, 'Medium', 'Open', 'seed-person-priya', 'seed-person-daniel', 24 * 12],
+  ['091', 'Report filter forgets the date range', 0, 'Low', 'Open', 'seed-person-omar', 'seed-person-daniel', 24 * 25],
+  ['092', 'Legacy import fails on empty rows', 1, 'High', 'Reopened', 'seed-person-daniel', 'seed-person-priya', 24 * 45],
 ];
 
 /** Inserts sample projects and defects for one person; safe to run again. */
@@ -47,7 +50,8 @@ export async function runSeed(pool: Pool, personSub: string): Promise<void> {
         name,
       ]);
       await client.query(
-        'INSERT INTO project_members (project_id, person_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+        `INSERT INTO project_members (project_id, person_id, role) VALUES ($1, $2, 'Project admin')
+         ON CONFLICT (project_id, person_id) DO UPDATE SET role = 'Project admin'`,
         [id, personSub],
       );
     }
